@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 📡 LocalCall — P2P Video Calls on Local WiFi
 
-## Getting Started
+Real-time audio/video calling between devices on the same WiFi network using WebRTC + Socket.io.
 
-First, run the development server:
+---
 
+## How to Run
+
+### 1. Install dependencies
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Start both servers (signaling + Next.js)
+```bash
+npm run dev:all
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+This runs:
+- Signaling server on port **3001** (Socket.io)
+- Next.js app on port **3000** (accessible on your local network)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. Find your local IP
+```bash
+# Windows
+ipconfig
 
-## Learn More
+# Mac/Linux
+ifconfig
+```
+Look for something like `192.168.1.x`
 
-To learn more about Next.js, take a look at the following resources:
+### 4. Open on devices
+On every device connected to the same WiFi, open:
+```
+http://192.168.1.YOUR_IP:3000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Architecture
 
-## Deploy on Vercel
+```
+Device A (Browser)          Signaling Server (port 3001)       Device B (Browser)
+      |                              |                                |
+      |-- register(name) ---------->|                                |
+      |                             |<---------- register(name) -----|
+      |<-- users list --------------|-- users list ----------------->|
+      |                             |                                |
+      |-- call-request(to B) ------>|-- incoming-call(from A) ------>|
+      |                             |                                |
+      |<-- call-response(accept) ---|<-- call-response(accept) ------|
+      |                             |                                |
+      |-- signal(offer) ----------->|-- signal(offer) -------------->|
+      |<-- signal(answer) ----------|<-- signal(answer) -------------|
+      |-- signal(ice) ------------>|-- signal(ice) ---------------->|
+      |                             |                                |
+      |<========= Direct P2P WebRTC stream (no server) ============>|
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Features
+
+- Auto user discovery on the same network
+- Video + audio calling (WebRTC P2P)
+- Mute / unmute microphone
+- Toggle camera on/off
+- Screen sharing
+- Incoming call popup (Accept / Reject)
+- Call status indicator (connecting, connected, closed)
+- Proper hang-up and disconnect handling
+
+---
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev:all` | Start signaling server + Next.js dev server |
+| `npm run server` | Start only the signaling server |
+| `npm run dev` | Start only the Next.js dev server |
+| `npm run build` | Production build |
